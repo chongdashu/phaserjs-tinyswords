@@ -586,6 +586,26 @@ new Phaser.Game(config);
 **Why bad**: Race conditions, undefined textures
 **Better**: Chain scene starts, use load events
 
+❌ **Assuming Spritesheet Frame Dimensions**: Using guessed frame sizes without verifying
+**Why bad**: Wrong dimensions cause silent frame corruption; off-by-pixels compounds into broken visuals
+**Better**: Open asset file, measure frames, calculate with spacing/margin, verify math adds up
+
+❌ **Ignoring Spritesheet Spacing**: Not specifying `spacing` for gapped spritesheets
+**Why bad**: Frames shift progressively; later frames read wrong pixel regions
+**Better**: Check source asset for gaps between frames; use `spacing: N` in loader config
+
+❌ **Hardcoding Nine-Slice Colors**: Using single background color for all UI panel variants
+**Why bad**: Transparent frame edges reveal wrong color for different asset color schemes
+**Better**: Per-asset background color config; sample from center frame (frame 4)
+
+❌ **Nine-Slice with Padded Frames**: Treating the full frame as the slice region when the art is centered/padded inside each tile
+**Why bad**: Edge tiles contribute interior fill, showing up as opaque “side bars” inside the panel
+**Better**: Trim tiles to their effective content bounds (alpha bbox) and composite/cache a texture; add ~1px overlap + disable smoothing to avoid seams
+
+❌ **Scaling Discontinuous UI Art**: Stretching a cropped ribbon/banner row that contains internal transparent gaps
+**Why bad**: The transparent gutters get stretched, so the UI looks segmented or the fill disappears behind the frame.
+**Better**: Slice the asset into caps/center, stretch only the center, and stitch the pieces (with ~1px overlap + smoothing disabled) before rendering at pivot sizes.
+
 ---
 
 ## Variation Guidance
@@ -658,6 +678,7 @@ sprite.on('animationcomplete', callback)
 - **references/arcade-physics.md** - Deep dive into Arcade physics
 - **references/tilemaps.md** - Advanced tilemap techniques
 - **references/performance.md** - Optimization strategies
+- **references/spritesheets-nineslice.md** - Spritesheet loading (spacing/margin), nine-slice UI panels, asset inspection
 
 ---
 
